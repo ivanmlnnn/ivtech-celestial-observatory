@@ -43,7 +43,10 @@ test("ledger requires explicit TDB and strictly increasing epochs", () => {
 
 test("ledger rejects missing origin and inconsistent body sets", () => {
   const missingOrigin = snapshots();
-  missingOrigin[0].bodies = missingOrigin[0].bodies.filter((body) => body.id !== "Sun");
+  missingOrigin[0].bodies = [
+    { id: "Mercury", position: { x: 0.4, y: 0, z: 0 }, velocity: { x: 0, y: 0.03, z: 0 } },
+    { id: "Venus", position: { x: 0.7, y: 0, z: 0 }, velocity: { x: 0, y: 0.02, z: 0 } }
+  ];
   assert.throws(() => buildPlanetaryLedger(missingOrigin), /origin body not found/);
 
   const changedSet = snapshots();
