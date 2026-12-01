@@ -23,7 +23,7 @@ Primary links:
 - NASA solar catalogue: https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html
 - NASA lunar catalogue: https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html
 - NASA Besselian elements: https://eclipse.gsfc.nasa.gov/eclipse_besselian_from_mysqldump2.csv
-- IMCCE eclipses: https://www.imcce.fr/recherche/equipes/ASD/ 周 (verify current endpoint before ingestion)
+- IMCCE eclipses: https://www.imcce.fr/recherche/equipes/ASD/inpop/ (verify current endpoint before ingestion)
 - USNO data API: https://aa.usno.navy.mil/data/api.html
 - USNO eclipse references: https://aa.usno.navy.mil/faq/eclipse_ref
 - NASA SVS: https://svs.gsfc.nasa.gov/
