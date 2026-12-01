@@ -65,3 +65,22 @@ For the global path:
 - Lunar catalog: https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html
 - Lunar catalog key: https://eclipse.gsfc.nasa.gov/LEcat5/LEcatkey.html
 - NASA Five Millennium Solar Eclipse publication: https://eclipse.gsfc.nasa.gov/5MCSE/TP2009-214174.pdf
+
+## Five-millennium coverage totals
+
+NASA's published index gives:
+- Solar: 11,898 events — 4,200 partial, 3,956 annular, 3,173 total, 569 hybrid.
+- Lunar: 12,064 events — 4,378 penumbral, 4,207 partial, 3,479 total.
+
+These are catalogue coverage counts, not counts independently recomputed by IVTECH.
+
+## Published duration extremes (catalogue, not IVTECH predictions)
+
+- Longest annular solar central duration: 12m 23s (0150 Dec 07).
+- Longest total solar central duration: 7m 29s (2186 Jul 16).
+- Longest hybrid solar central duration: 1m 48s (-0979 Aug 13).
+- Longest penumbral lunar phase: 296.5m (1322 Nov 24).
+- Longest partial lunar umbral phase: 210.0m (2669 Feb 08).
+- Longest total lunar phase: 106.6m (0318 May 31).
+
+The solar figures refer to the central path duration, not the full local partial phase. Lunar figures are catalogue phase durations. All values depend on the source model and historical/future ΔT assumptions.
