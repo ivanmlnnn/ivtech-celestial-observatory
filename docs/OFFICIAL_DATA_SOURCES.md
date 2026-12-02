@@ -1,47 +1,51 @@
-# Official data integration and provenance
+# Official data sources, provenance and validation
 
-## Source roles
-
-| Need | Source | What it is / is not |
+| Need | Source | Scope and limitation |
 |---|---|---|
-| Solar-eclipse history and long-range catalogue | [NASA GSFC Five Millennium Solar Eclipse Catalog](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html) | Authoritative published catalogue tables for 2000 BCE–3000 CE; not a general JSON API and not IVTECH's prediction engine |
-| Lunar-eclipse history and long-range catalogue | [NASA GSFC Five Millennium Lunar Eclipse Catalog](https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html) | Published reference catalogue; not a general JSON API |
-| Annual solar eclipse list | [USNO Astronomical Applications API](https://aa.usno.navy.mil/data/api.html) | Structured API, year endpoint documented for 1800–2050 |
-| Local solar-eclipse circumstances | USNO API | Documented calculator coverage 2017–2024; UT1 times, ΔT and local circumstances are returned by the service |
-| Solar flares, CMEs, geomagnetic storms and other space-weather events | [NASA CCMC DONKI](https://ccmc.gsfc.nasa.gov/DONKI/) | Near-real-time/research event database; not an eclipse catalogue and not an operational forecast guarantee |
-| NASA news | [NASA RSS feeds](https://www.nasa.gov/rss-feeds/) | News-release and site-content feeds |
-| Astronomy image/story | [NASA APOD Basic JSON](https://science.nasa.gov/wp-json/wp/v2/apod-basic) | Daily astronomy content, not a scientific ephemeris |
-| NASA imagery search | [NASA Image and Video Library API](https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf) | Searchable NASA media assets, not necessarily observational measurement data |
+| Solar eclipse history | [NASA GSFC Five Millennium Solar Eclipse Catalog](https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html) | Published catalogue tables, 2000 BCE–3000 CE; not a general JSON API |
+| Lunar eclipse history | [NASA GSFC Five Millennium Lunar Eclipse Catalog](https://eclipse.gsfc.nasa.gov/LEcat5/LEcatalog.html) | Published reference catalogue; not a general JSON API |
+| Annual solar eclipse list | [USNO API](https://aa.usno.navy.mil/data/api.html) | Structured JSON, 1800–2050 |
+| Local solar eclipse circumstances | [USNO Solar Eclipse Computer](https://aa.usno.navy.mil/data/SolarEclipses) | 2017–2026; UT1 event times, local circumstances |
+| Solar flares, CMEs, geomagnetic storms, SEP, IPS, MPC, RBE, HSS | [NASA CCMC DONKI](https://ccmc.gsfc.nasa.gov/DONKI/) | Space-weather event database, not eclipse data or guaranteed operational forecasts |
+| NASA news | [NASA RSS feeds](https://www.nasa.gov/rss-feeds/) | Official news/site feeds |
+| Astronomy picture/story | [NASA APOD](https://science.nasa.gov/asset/websites/) | Editorial astronomy content, not an ephemeris |
+| NASA imagery | [NASA Image and Video Library API](https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf) | Searchable media assets, not necessarily calibrated science observations |
 
-## Endpoint migration
+## Endpoint details
 
-DONKI's official API host migrated on 30 September 2026. Use
-`https://ccmc.gsfc.nasa.gov/DONKI-API/get/{EVENT_TYPE}`; do not hard-code the
-retired `kauai.ccmc.gsfc.nasa.gov` host. Check the current CCMC API reference
-before adding event types or relying on undocumented response fields.
+DONKI's official API base changed on 2026-09-30 to
+`https://ccmc.gsfc.nasa.gov/DONKI-API/get/{EVENT_TYPE}`. Endpoint paths and
+request parameters remain unchanged from the legacy API. Use the current CCMC
+API guide for exact schema and allowed parameters.
 
-## Accuracy and validation rules
+USNO's annual solar eclipse API supports 1800–2050. Its local circumstances
+calculator is documented for 2017–2026. Local circumstances use UT1 and the
+service's stated adopted solar/lunar radii and topocentric contact calculation.
+This is a reference service, not an independent validation of IVTECH's code.
 
-1. Preserve source name, source URL, retrieval timestamp, event identifier,
-   source time scale, and raw response for every imported record.
-2. Mark catalogue/API records as **reference data**. Never present them as
-   IVTECH-computed predictions.
-3. Keep computed predictions in a separate dataset with model version,
-   input ephemeris, ΔT/UT1 assumptions, uncertainty, and calculation timestamp.
-4. Compare IVTECH predictions to held-out catalogue events. Do not tune on the
-   same events used for the reported validation metrics.
-5. Report residuals (mean bias, MAE, RMSE, median, p95, maximum) and sample
-   count/date range. A passing unit test only verifies software behaviour.
-6. NASA CCMC states DONKI real-time data/simulations are research/prototyping
-   quality and provided as-is. Label the UI accordingly.
-7. Browser clients may encounter CORS restrictions. Proxy/cache feeds and APIs
-   through a server/edge function; do not expose secrets or repeatedly poll
-   upstream services. Respect each provider's fair-use policy.
+## Scientific integrity requirements
 
-## Implementation
+1. Store source, original URL, retrieval time, provider event ID, time scale,
+   raw response, and parser/schema version for every imported item.
+2. Mark NASA/USNO catalogue and API records as **reference data**, never as
+   IVTECH model predictions.
+3. Keep IVTECH calculations separate, with model version, ephemeris inputs,
+   UTC/TAI/TT/TDB/UT1 conversions, ΔT/DUT1 assumptions and uncertainty.
+4. Validate on held-out historical events. Report sample size/date span, bias,
+   MAE, RMSE, median absolute error, p95 and maximum residual.
+5. Unit tests verify software behaviour, not astronomical accuracy.
+6. DONKI says its real-time information/simulations are for prototyping and
+   research and are supplied as-is. NOAA SWPC is the US official operational
+   space-weather forecast source.
+7. Implement server-side caching, retry/backoff, rate limits, provenance and
+   stale-data labels. Do not assume browser CORS or API availability.
+8. NASA GSFC eclipse catalogues are web tables; a robust import/parser and
+   source-by-source reconciliation are still required before claiming that
+   full eclipse history is synchronized.
 
-`src/data/official-sources.js` provides validated URL builders and a small
-JSON fetch helper. It intentionally does not scrape NASA catalogue HTML or
-invent a unified "NASA eclipse API". A server adapter still needs to parse RSS
-and the catalogue tables, cache responses, and map each provider's schema
-without discarding provenance.
+## Current implementation boundary
+
+`src/data/official-sources.js` currently builds validated source URLs and
+provides a JSON fetch helper. It does not yet implement scheduled ingestion,
+persistent storage, RSS parsing, catalogue scraping, cache invalidation,
+UI panels, or independent eclipse contact calculations.
