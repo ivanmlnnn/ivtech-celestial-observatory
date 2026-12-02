@@ -7,10 +7,10 @@ test("wrapRadians normalizes negative and large angles", () => {
   assert.ok(wrapRadians(9 * Math.PI) >= 0 && wrapRadians(9 * Math.PI) < 2 * Math.PI);
 });
 
-test("circular orbit has E = M and zero residual", () => {
+test("circular orbit has E = M and zero residual within floating-point tolerance", () => {
   const r = solveKepler(2.3, 0);
-  assert.equal(r.eccentricAnomaly, 2.3);
-  assert.equal(r.residual, 0);
+  assert.ok(Math.abs(r.eccentricAnomaly - 2.3) < 1e-14);
+  assert.ok(Math.abs(r.residual) < 1e-14);
 });
 
 test("Kepler solver satisfies equation for representative eccentricities", () => {
